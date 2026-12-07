@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pokémon Collection Inventory</title>
+<style>
+:root{--bg:#f3f4f6;--card:#fff;--ink:#1f2937;--mut:#6b7280;--red:#e3350d;--blue:#3b6fd4;--yel:#ffcb05;--line:#e5e7eb}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+header{background:var(--red);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;box-shadow:0 2px 0 var(--yel)}
+.dot{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,#fff 0 28%,#bfe3ff 30% 55%,#fff 57%);border:3px solid #fff;flex:none}
+h1{font-size:18px;margin:0;font-weight:800}
+main{max-width:1000px;margin:0 auto;padding:14px 12px}
+section{display:none}section.on{display:block}
+.card,.stat,.row{background:var(--card);border-radius:18px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.stat{padding:12px 14px}.stat b{font-size:26px;display:block;line-height:1.1}.stat span{color:var(--mut);font-size:13px}
+.panel{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+h2{font-size:16px;margin:0 0 10px}
+.bar{height:12px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--yel));border-radius:9px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{border:0;border-radius:12px;padding:10px 14px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer;min-height:42px}
+button.g{background:#eef0f4;color:var(--ink)}button.d{background:#fde8e4;color:#b42318}button.sm{padding:6px 10px;min-height:34px}
+button.on{background:var(--ink);color:#fff}
+input,select,textarea{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;width:100%;min-height:42px}
+.ctl{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}.ctl .w{grid-column:1/-1}
+.seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}.seg button{flex:none;padding:8px 12px;min-height:38px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.grid.inv{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.pk{background:var(--card);border-radius:18px;padding:10px 8px;text-align:center;position:relative;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.06);border:2px solid transparent}
+.pk img{width:96px;height:96px;object-fit:contain}.pk b{display:block;font-size:14px}
+.pk.un img{filter:grayscale(1) brightness(.9);opacity:.45}.pk.un{background:#eceef1}
+.pk.own{border-color:#bde3c0}
+.no{position:absolute;left:8px;top:6px;font-size:11px;color:var(--mut)}
+.star{position:absolute;right:8px;top:5px;font-size:12px;font-weight:800;color:#b8860b;background:#fff4c2;border-radius:9px;padding:1px 6px}
+.qty{display:inline-block;background:var(--ink);color:#fff;border-radius:10px;padding:1px 9px;font-weight:800;margin:2px 0}
+.inv .qty{font-size:20px;padding:2px 12px}
+.ty{font-style:normal;color:#fff;font-size:11px;border-radius:9px;padding:1px 7px;margin:1px;display:inline-block;text-transform:capitalize}
+.step{display:inline-flex;gap:4px;align-items:center;margin-top:4px}.step button{padding:0;width:38px;height:38px;border-radius:10px}.step input{width:58px;text-align:center;padding:6px 2px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;font-size:14px}
+th,td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}th{cursor:pointer;background:#f8f9fb;font-size:13px}td img{width:40px;height:40px}
+.tw{overflow-x:auto}
+.row{display:flex;gap:10px;align-items:center;padding:8px 10px;margin-bottom:8px}.row img{width:52px;height:52px}.row .g{flex:1;min-width:0}.row small{display:block;color:var(--mut)}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+.bn{border-radius:12px;padding:8px 12px;margin-bottom:10px;background:#fff4c2;display:none}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line);z-index:6}
+nav button{flex:1;background:none;color:var(--mut);font-size:12px;border-radius:14px;padding:6px 2px}nav button span{display:block;font-size:20px}nav button.on{color:var(--red);background:#fdeeea}
+dialog{border:0;border-radius:22px;padding:16px;width:calc(100% - 20px);max-width:520px;max-height:90vh}dialog::backdrop{background:rgba(0,0,0,.45)}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:8px}.f label{font-size:13px;color:var(--mut)}.f .w{grid-column:1/-1}
+.toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:14px;z-index:20;display:none;max-width:90%}
+.hero{text-align:center}.hero img{width:170px;height:170px}
+.flex{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media(min-width:700px){.ctl{grid-template-columns:repeat(6,1fr)}.ctl .w{grid-column:span 2}}
+</style></head><body>
+<header><div class="dot"></div><h1>Pokémon Collection Inventory</h1><span id="sv" style="margin-left:auto;font-size:12px;font-weight:700"></span></header>
+<main>
+<div class="bn" id="bn"></div>
+<section id="t-home" class="on">
+<div class="stats" id="stats"></div>
+<div class="panel"><h2>Collection progress</h2><div class="bar"><i id="pbar" style="width:0"></i></div><p id="ptxt" style="margin:6px 0 0;color:var(--mut)"></p></div>
+<div class="panel"><h2>Quick add</h2><div class="flex"><input id="qa" list="names" placeholder="Name or Pokédex number" style="flex:2;min-width:150px"><input id="qn" type="number" min="1" max="999" value="1" style="flex:0 0 80px"><button onclick="quickAdd()">Add</button></div><datalist id="names"></datalist></div>
+<div class="panel"><h2>Recently added</h2><div id="recent"></div></div>
+</section>
+<section id="t-coll">
+<div class="seg" id="views"></div>
+<div class="seg" id="scopes"></div>
+<div class="ctl">
+<input class="w" id="q" type="search" placeholder="Search name or number" oninput="UI.q=this.value.trim().toLowerCase();UI.lim=120;renderRes()">
+<select id="gen" onchange="UI.gen=this.value;UI.lim=120;renderRes()"><option value="">All generations</option></select>
+<select id="type" onchange="UI.type=this.value;UI.lim=120;renderRes()"><option value="">All types</option></select>
+<select id="own" onchange="UI.own=this.value;UI.lim=120;renderRes()"><option value="">Owned + unowned</option><option value="1">Owned only</option><option value="0">Unowned only</option></select>
+<select id="shy" onchange="UI.shy=this.value;UI.lim=120;renderRes()"><option value="">Shiny + normal</option><option value="1">Has shiny</option><option value="0">No shiny</option></select>
+<select id="sort" onchange="setSort(this.value,1)"><option value="num">Sort: Pokédex #</option><option value="name">Sort: Name A–Z</option><option value="qty">Sort: Quantity</option><option value="recent">Sort: Recently acquired</option></select>
+<button class="g" onclick="resetF()">Reset filters</button>
+</div>
+<p id="cnt" style="color:var(--mut);margin:4px 2px"></p>
+<div id="res"></div>
+</section>
+<section id="t-rec">
+<div class="flex" style="margin-bottom:10px"><input id="rq" type="search" placeholder="Search nickname, species, notes" oninput="renderRecs()" style="flex:1"><button onclick="editRec()">+ New record</button></div>
+<div id="recs"></div>
+</section>
+<section id="t-data">
+<div class="panel"><h2>Backup</h2><div class="flex"><button onclick="exportJSON()">Export JSON</button><button class="g" onclick="$('imp').click()">Import JSON</button><button class="g" onclick="exportCSV()">Download CSV report</button></div><input id="imp" type="file" accept="application/json,.json" hidden onchange="importJSON(this)"><p style="color:var(--mut)">Your collection saves automatically in this browser. Export a backup now and then, because clearing Safari website data deletes it.</p></div>
+<div class="panel"><h2>Pokédex data</h2><p id="dstat" style="margin-top:0"></p><button class="g" onclick="loadDex(true)">Reload from PokéAPI</button></div>
+<div class="panel"><h2>Clear collection</h2><p style="color:var(--mut);margin-top:0">Deletes all quantities, shinies and individual records.</p><button class="d" onclick="clearAll()">Clear collection…</button></div>
+</section>
+</main>
+<nav id="nav"></nav>
+<dialog id="dlg"></dialog><dialog id="fdlg"></dialog><div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id),KEY='pkmn-inv-v1',DKEY='pkmn-dex-v1';
+const GEN=[151,251,386,493,649,721,809,905,1025],ROM=['I','II','III','IV','V','VI','VII','VIII','IX'];
+const TC={normal:'#9a9a8a',fire:'#f08030',water:'#6890f0',electric:'#e0b800',grass:'#5cae48',ice:'#6cc8c8',fighting:'#c03028',poison:'#a040a0',ground:'#c8a040',flying:'#8f9af0',psychic:'#f85888',bug:'#a8b820',rock:'#b8a038',ghost:'#705898',dragon:'#7038f8',dark:'#705848',steel:'#8a8aa8',fairy:'#e87aa8'};
+const NAT='Hardy Lonely Brave Adamant Naughty Bold Docile Relaxed Impish Lax Timid Hasty Serious Jolly Naive Modest Mild Quiet Bashful Rash Calm Gentle Sassy Careful Quirky'.split(' ');
+const FB='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><circle cx="48" cy="48" r="40" fill="#fff" stroke="#444" stroke-width="6"/><path d="M8 48a40 40 0 0 1 80 0z" fill="#e3350d" stroke="#444" stroke-width="6"/><circle cx="48" cy="48" r="11" fill="#fff" stroke="#444" stroke-width="6"/></svg>');
+const IMG=id=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+const SRC=[IMG,id=>`https://assets.pokemon.com/assets/cms2/img/pokedex/detail/${String(id).padStart(3,'0')}.png`,id=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`,id=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/${id}.png`];
+function nx(e){const i=+e.dataset.i+1;if(i<SRC.length){e.dataset.i=i;e.src=SRC[i](+e.dataset.id)}else{e.onerror=null;e.src=FB}}
+const img=id=>`<img loading="lazy" alt="" data-id="${id}" data-i="0" src="${IMG(id)}" onerror="nx(this)">`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(4,'0'),gen=id=>GEN.findIndex(m=>id<=m)+1;
+let DEX=[],P={},S={qty:{},shiny:{},records:[],added:{}},R={},RS={},cur=0;
+const UI={view:'grid',scope:'all',q:'',gen:'',type:'',own:'',shy:'',sort:'num',dir:1,lim:120};
+/* ---------- storage ---------- */
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&typeof d==='object')S={qty:d.qty||{},shiny:d.shiny||{},records:Array.isArray(d.records)?d.records:[],added:d.added||{}}}catch(e){toast('Saved data could not be read')}}
+function save(){const v=$('sv');try{localStorage.setItem(KEY,JSON.stringify(S));if(localStorage.getItem(KEY)===null)throw 0;v.textContent='Saved ✓'}catch(e){v.textContent='NOT SAVED ⚠';alert('Your changes are NOT being saved. This browser or view is blocking storage (private mode, a preview pane, or a file opened from email/Files). Open the file in normal Safari or Chrome, and use Backup > Export JSON.')}}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+function idx(){R={};RS={};S.records.forEach(r=>{R[r.sid]=(R[r.sid]||0)+1;if(r.shiny)RS[r.sid]=(RS[r.sid]||0)+1})}
+const tot=id=>(S.qty[id]||0)+(R[id]||0),sh=id=>(S.shiny[id]||0)+(RS[id]||0);
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
+/* ---------- Pokédex data ---------- */
+const Q='{pokemon_v2_pokemonspecies(order_by:{id:asc}){id name generation_id evolves_from_species_id pokemon_v2_pokemonspeciesnames(where:{language_id:{_eq:9}}){name} pokemon_v2_pokemons(where:{is_default:{_eq:true}}){pokemon_v2_pokemontypes(order_by:{slot:asc}){pokemon_v2_type{name}}}}}';
+function finish(a,fb){DEX=a;P={};a.forEach(p=>P[p.id]=p);a.forEach(p=>{let s=1,x=p;while(x.f&&P[x.f]&&s<5){s++;x=P[x.f]}p.s=fb?0:s});
+$('names').innerHTML=a.map(p=>`<option value="${esc(p.n)}">`).join('');
+$('gen').innerHTML='<option value="">All generations</option>'+ROM.map((r,i)=>`<option value="${i+1}">Generation ${r}</option>`).join('');
+$('type').innerHTML='<option value="">All types</option>'+Object.keys(TC).map(t=>`<option value="${t}">${t[0].toUpperCase()+t.slice(1)}</option>`).join('')}
+const NAMES="Bulbasaur,Ivysaur,Venusaur,Charmander,Charmeleon,Charizard,Squirtle,Wartortle,Blastoise,Caterpie,Metapod,Butterfree,Weedle,Kakuna,Beedrill,Pidgey,Pidgeotto,Pidgeot,Rattata,Raticate,Spearow,Fearow,Ekans,Arbok,Pikachu,Raichu,Sandshrew,Sandslash,Nidoran♀,Nidorina,Nidoqueen,Nidoran♂,Nidorino,Nidoking,Clefairy,Clefable,Vulpix,Ninetales,Jigglypuff,Wigglytuff,Zubat,Golbat,Oddish,Gloom,Vileplume,Paras,Parasect,Venonat,Venomoth,Diglett,Dugtrio,Meowth,Persian,Psyduck,Golduck,Mankey,Primeape,Growlithe,Arcanine,Poliwag,Poliwhirl,Poliwrath,Abra,Kadabra,Alakazam,Machop,Machoke,Machamp,Bellsprout,Weepinbell,Victreebel,Tentacool,Tentacruel,Geodude,Graveler,Golem,Ponyta,Rapidash,Slowpoke,Slowbro,Magnemite,Magneton,Farfetch'd,Doduo,Dodrio,Seel,Dewgong,Grimer,Muk,Shellder,Cloyster,Gastly,Haunter,Gengar,Onix,Drowzee,Hypno,Krabby,Kingler,Voltorb,Electrode,Exeggcute,Exeggutor,Cubone,Marowak,Hitmonlee,Hitmonchan,Lickitung,Koffing,Weezing,Rhyhorn,Rhydon,Chansey,Tangela,Kangaskhan,Horsea,Seadra,Goldeen,Seaking,Staryu,Starmie,Mr. Mime,Scyther,Jynx,Electabuzz,Magmar,Pinsir,Tauros,Magikarp,Gyarados,Lapras,Ditto,Eevee,Vaporeon,Jolteon,Flareon,Porygon,Omanyte,Omastar,Kabuto,Kabutops,Aerodactyl,Snorlax,Articuno,Zapdos,Moltres,Dratini,Dragonair,Dragonite,Mewtwo,Mew,Chikorita,Bayleef,Meganium,Cyndaquil,Quilava,Typhlosion,Totodile,Croconaw,Feraligatr,Sentret,Furret,Hoothoot,Noctowl,Ledyba,Ledian,Spinarak,Ariados,Crobat,Chinchou,Lanturn,Pichu,Cleffa,Igglybuff,Togepi,Togetic,Natu,Xatu,Mareep,Flaaffy,Ampharos,Bellossom,Marill,Azumarill,Sudowoodo,Politoed,Hoppip,Skiploom,Jumpluff,Aipom,Sunkern,Sunflora,Yanma,Wooper,Quagsire,Espeon,Umbreon,Murkrow,Slowking,Misdreavus,Unown,Wobbuffet,Girafarig,Pineco,Forretress,Dunsparce,Gligar,Steelix,Snubbull,Granbull,Qwilfish,Scizor,Shuckle,Heracross,Sneasel,Teddiursa,Ursaring,Slugma,Magcargo,Swinub,Piloswine,Corsola,Remoraid,Octillery,Delibird,Mantine,Skarmory,Houndour,Houndoom,Kingdra,Phanpy,Donphan,Porygon2,Stantler,Smeargle,Tyrogue,Hitmontop,Smoochum,Elekid,Magby,Miltank,Blissey,Raikou,Entei,Suicune,Larvitar,Pupitar,Tyranitar,Lugia,Ho-Oh,Celebi,Treecko,Grovyle,Sceptile,Torchic,Combusken,Blaziken,Mudkip,Marshtomp,Swampert,Poochyena,Mightyena,Zigzagoon,Linoone,Wurmple,Silcoon,Beautifly,Cascoon,Dustox,Lotad,Lombre,Ludicolo,Seedot,Nuzleaf,Shiftry,Taillow,Swellow,Wingull,Pelipper,Ralts,Kirlia,Gardevoir,Surskit,Masquerain,Shroomish,Breloom,Slakoth,Vigoroth,Slaking,Nincada,Ninjask,Shedinja,Whismur,Loudred,Exploud,Makuhita,Hariyama,Azurill,Nosepass,Skitty,Delcatty,Sableye,Mawile,Aron,Lairon,Aggron,Meditite,Medicham,Electrike,Manectric,Plusle,Minun,Volbeat,Illumise,Roselia,Gulpin,Swalot,Carvanha,Sharpedo,Wailmer,Wailord,Numel,Camerupt,Torkoal,Spoink,Grumpig,Spinda,Trapinch,Vibrava,Flygon,Cacnea,Cacturne,Swablu,Altaria,Zangoose,Seviper,Lunatone,Solrock,Barboach,Whiscash,Corphish,Crawdaunt,Baltoy,Claydol,Lileep,Cradily,Anorith,Armaldo,Feebas,Milotic,Castform,Kecleon,Shuppet,Banette,Duskull,Dusclops,Tropius,Chimecho,Absol,Wynaut,Snorunt,Glalie,Spheal,Sealeo,Walrein,Clamperl,Huntail,Gorebyss,Relicanth,Luvdisc,Bagon,Shelgon,Salamence,Beldum,Metang,Metagross,Regirock,Regice,Registeel,Latias,Latios,Kyogre,Groudon,Rayquaza,Jirachi,Deoxys,Turtwig,Grotle,Torterra,Chimchar,Monferno,Infernape,Piplup,Prinplup,Empoleon,Starly,Staravia,Staraptor,Bidoof,Bibarel,Kricketot,Kricketune,Shinx,Luxio,Luxray,Budew,Roserade,Cranidos,Rampardos,Shieldon,Bastiodon,Burmy,Wormadam,Mothim,Combee,Vespiquen,Pachirisu,Buizel,Floatzel,Cherubi,Cherrim,Shellos,Gastrodon,Ambipom,Drifloon,Drifblim,Buneary,Lopunny,Mismagius,Honchkrow,Glameow,Purugly,Chingling,Stunky,Skuntank,Bronzor,Bronzong,Bonsly,Mime Jr.,Happiny,Chatot,Spiritomb,Gible,Gabite,Garchomp,Munchlax,Riolu,Lucario,Hippopotas,Hippowdon,Skorupi,Drapion,Croagunk,Toxicroak,Carnivine,Finneon,Lumineon,Mantyke,Snover,Abomasnow,Weavile,Magnezone,Lickilicky,Rhyperior,Tangrowth,Electivire,Magmortar,Togekiss,Yanmega,Leafeon,Glaceon,Gliscor,Mamoswine,Porygon-Z,Gallade,Probopass,Dusknoir,Froslass,Rotom,Uxie,Mesprit,Azelf,Dialga,Palkia,Heatran,Regigigas,Giratina,Cresselia,Phione,Manaphy,Darkrai,Shaymin,Arceus,Victini,Snivy,Servine,Serperior,Tepig,Pignite,Emboar,Oshawott,Dewott,Samurott,Patrat,Watchog,Lillipup,Herdier,Stoutland,Purrloin,Liepard,Pansage,Simisage,Pansear,Simisear,Panpour,Simipour,Munna,Musharna,Pidove,Tranquill,Unfezant,Blitzle,Zebstrika,Roggenrola,Boldore,Gigalith,Woobat,Swoobat,Drilbur,Excadrill,Audino,Timburr,Gurdurr,Conkeldurr,Tympole,Palpitoad,Seismitoad,Throh,Sawk,Sewaddle,Swadloon,Leavanny,Venipede,Whirlipede,Scolipede,Cottonee,Whimsicott,Petilil,Lilligant,Basculin,Sandile,Krokorok,Krookodile,Darumaka,Darmanitan,Maractus,Dwebble,Crustle,Scraggy,Scrafty,Sigilyph,Yamask,Cofagrigus,Tirtouga,Carracosta,Archen,Archeops,Trubbish,Garbodor,Zorua,Zoroark,Minccino,Cinccino,Gothita,Gothorita,Gothitelle,Solosis,Duosion,Reuniclus,Ducklett,Swanna,Vanillite,Vanillish,Vanilluxe,Deerling,Sawsbuck,Emolga,Karrablast,Escavalier,Foongus,Amoonguss,Frillish,Jellicent,Alomomola,Joltik,Galvantula,Ferroseed,Ferrothorn,Klink,Klang,Klinklang,Tynamo,Eelektrik,Eelektross,Elgyem,Beheeyem,Litwick,Lampent,Chandelure,Axew,Fraxure,Haxorus,Cubchoo,Beartic,Cryogonal,Shelmet,Accelgor,Stunfisk,Mienfoo,Mienshao,Druddigon,Golett,Golurk,Pawniard,Bisharp,Bouffalant,Rufflet,Braviary,Vullaby,Mandibuzz,Heatmor,Durant,Deino,Zweilous,Hydreigon,Larvesta,Volcarona,Cobalion,Terrakion,Virizion,Tornadus,Thundurus,Reshiram,Zekrom,Landorus,Kyurem,Keldeo,Meloetta,Genesect,Chespin,Quilladin,Chesnaught,Fennekin,Braixen,Delphox,Froakie,Frogadier,Greninja,Bunnelby,Diggersby,Fletchling,Fletchinder,Talonflame,Scatterbug,Spewpa,Vivillon,Litleo,Pyroar,Flabébé,Floette,Florges,Skiddo,Gogoat,Pancham,Pangoro,Furfrou,Espurr,Meowstic,Honedge,Doublade,Aegislash,Spritzee,Aromatisse,Swirlix,Slurpuff,Inkay,Malamar,Binacle,Barbaracle,Skrelp,Dragalge,Clauncher,Clawitzer,Helioptile,Heliolisk,Tyrunt,Tyrantrum,Amaura,Aurorus,Sylveon,Hawlucha,Dedenne,Carbink,Goomy,Sliggoo,Goodra,Klefki,Phantump,Trevenant,Pumpkaboo,Gourgeist,Bergmite,Avalugg,Noibat,Noivern,Xerneas,Yveltal,Zygarde,Diancie,Hoopa,Volcanion,Rowlet,Dartrix,Decidueye,Litten,Torracat,Incineroar,Popplio,Brionne,Primarina,Pikipek,Trumbeak,Toucannon,Yungoos,Gumshoos,Grubbin,Charjabug,Vikavolt,Crabrawler,Crabominable,Oricorio,Cutiefly,Ribombee,Rockruff,Lycanroc,Wishiwashi,Mareanie,Toxapex,Mudbray,Mudsdale,Dewpider,Araquanid,Fomantis,Lurantis,Morelull,Shiinotic,Salandit,Salazzle,Stufful,Bewear,Bounsweet,Steenee,Tsareena,Comfey,Oranguru,Passimian,Wimpod,Golisopod,Sandygast,Palossand,Pyukumuku,Type: Null,Silvally,Minior,Komala,Turtonator,Togedemaru,Mimikyu,Bruxish,Drampa,Dhelmise,Jangmo-o,Hakamo-o,Kommo-o,Tapu Koko,Tapu Lele,Tapu Bulu,Tapu Fini,Cosmog,Cosmoem,Solgaleo,Lunala,Nihilego,Buzzwole,Pheromosa,Xurkitree,Celesteela,Kartana,Guzzlord,Necrozma,Magearna,Marshadow,Zeraora,Meltan,Melmetal,Grookey,Thwackey,Rillaboom,Scorbunny,Raboot,Cinderace,Sobble,Drizzile,Inteleon,Skwovet,Greedent,Rookidee,Corvisquire,Corviknight,Blipbug,Dottler,Orbeetle,Nickit,Thievul,Gossifleur,Eldegoss,Wooloo,Dubwool,Chewtle,Drednaw,Yamper,Boltund,Rolycoly,Carkol,Coalossal,Applin,Flapple,Appletun,Silicobra,Sandaconda,Cramorant,Arrokuda,Barraskewda,Toxel,Toxtricity,Sizzlipede,Centiskorch,Clobbopus,Grapploct,Sinistea,Polteageist,Hatenna,Hattrem,Hatterene,Impidimp,Morgrem,Grimmsnarl,Obstagoon,Perrserker,Cursola,Sirfetch'd,Mr. Rime,Runerigus,Milcery,Alcremie,Falinks,Pincurchin,Snom,Frosmoth,Stonjourner,Eiscue,Indeedee,Morpeko,Cufant,Copperajah,Dracozolt,Arctozolt,Dracovish,Arctovish,Duraludon,Dreepy,Drakloak,Dragapult,Zacian,Zamazenta,Eternatus,Kubfu,Urshifu,Zarude,Regieleki,Regidrago,Glastrier,Spectrier,Calyrex,Wyrdeer,Kleavor,Ursaluna,Basculegion,Sneasler,Overqwil,Enamorus,Sprigatito,Floragato,Meowscarada,Fuecoco,Crocalor,Skeledirge,Quaxly,Quaxwell,Quaquaval,Lechonk,Oinkologne,Tarountula,Spidops,Nymble,Lokix,Pawmi,Pawmo,Pawmot,Tandemaus,Maushold,Fidough,Dachsbun,Smoliv,Dolliv,Arboliva,Squawkabilly,Nacli,Naclstack,Garganacl,Charcadet,Armarouge,Ceruledge,Tadbulb,Bellibolt,Wattrel,Kilowattrel,Maschiff,Mabosstiff,Shroodle,Grafaiai,Bramblin,Brambleghast,Toedscool,Toedscruel,Klawf,Capsakid,Scovillain,Rellor,Rabsca,Flittle,Espathra,Tinkatink,Tinkatuff,Tinkaton,Wiglett,Wugtrio,Bombirdier,Finizen,Palafin,Varoom,Revavroom,Cyclizar,Orthworm,Glimmet,Glimmora,Greavard,Houndstone,Flamigo,Cetoddle,Cetitan,Veluza,Dondozo,Tatsugiri,Annihilape,Clodsire,Farigiraf,Dudunsparce,Kingambit,Great Tusk,Scream Tail,Brute Bonnet,Flutter Mane,Slither Wing,Sandy Shocks,Iron Treads,Iron Bundle,Iron Hands,Iron Jugulis,Iron Moth,Iron Thorns,Frigibax,Arctibax,Baxcalibur,Gimmighoul,Gholdengo,Wo-Chien,Chien-Pao,Ting-Lu,Chi-Yu,Roaring Moon,Iron Valiant,Koraidon,Miraidon,Walking Wake,Iron Leaves,Dipplin,Poltchageist,Sinistcha,Okidogi,Munkidori,Fezandipiti,Ogerpon,Archaludon,Hydrapple,Gouging Fire,Raging Bolt,Iron Boulders,Iron Crown,Terapagos,Pecharunt".split(',');
+async function restTypes(a){try{const m={};await Promise.all(Object.keys(TC).map(async t=>{const r=await fetch('https://pokeapi.co/api/v2/type/'+t);if(!r.ok)throw 0;const j=await r.json();j.pokemon.forEach(x=>{const id=+(x.pokemon.url.match(/pokemon\/(\d+)/)||[])[1];if(id>=1&&id<=1025)(m[id]=m[id]||[]).push([x.slot,t])})}));
+ a.forEach(p=>{if(m[p.id])p.t=m[p.id].sort((x,y)=>x[0]-y[0]).map(x=>x[1])});renderAll()}catch(e){}}
+async function loadDex(force){
+ $('res').innerHTML='<div class="empty">Loading Pokédex…</div>';$('dstat').textContent='Loading…';
+ try{let a=null;if(!force){try{const c=JSON.parse(localStorage.getItem(DKEY));if(c&&c.length>1000)a=c}catch(e){}}
+  if(!a){const r=await fetch('https://beta.pokeapi.co/graphql/v1beta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:Q})});
+   if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json(),rows=j.data&&j.data.pokemon_v2_pokemonspecies;if(!rows||rows.length<900)throw new Error('Incomplete data');
+   a=rows.map(x=>({id:x.id,n:(x.pokemon_v2_pokemonspeciesnames[0]||{}).name||x.name.replace(/(^|-)\w/g,m=>m.toUpperCase()),g:x.generation_id,f:x.evolves_from_species_id,t:((x.pokemon_v2_pokemons[0]||{}).pokemon_v2_pokemontypes||[]).map(t=>t.pokemon_v2_type.name)}));
+   try{localStorage.setItem(DKEY,JSON.stringify(a))}catch(e){}}
+  finish(a,false);$('bn').style.display='none';$('dstat').textContent=`Loaded ${a.length} species from PokéAPI.`;
+ }catch(e){const a=[];for(let i=1;i<=1025;i++)a.push({id:i,n:NAMES[i-1]||'Pokémon #'+i,g:gen(i),f:null,t:[]});finish(a,true);restTypes(a);
+  $('bn').style.display='block';$('bn').innerHTML='Live Pokédex data could not load, so evolution info is limited. Names and your inventory still work. <button class="sm" onclick="loadDex(true)">Retry</button>';$('dstat').textContent='Offline mode: built-in names; types and artwork load when online.'}
+ renderAll()}
+/* ---------- mutations ---------- */
+function setT(id,n){n=Math.floor(+n);if(!(n>=0))n=0;n=Math.min(999,n);const r=R[id]||0;if(n<r){toast(`${r} individual record(s) exist. Delete records to go lower.`);n=r}
+ const q=n-r,was=tot(id);q?S.qty[id]=q:delete S.qty[id];if((S.shiny[id]||0)>q)q?S.shiny[id]=q:delete S.shiny[id];
+ if(n>was)S.added[id]=Date.now();if(!n)delete S.added[id];refresh()}
+const adj=(id,d)=>setT(id,tot(id)+d);
+function setS(id,d){const q=S.qty[id]||0;if(!q){toast(d>0?'Add a quantity-only copy first, or mark an individual record as shiny.':'Edit shiny status on the individual records.');return}
+ const n=Math.max(0,Math.min(q,(S.shiny[id]||0)+d));n?S.shiny[id]=n:delete S.shiny[id];refresh()}
+function removeSp(id){if(!confirm(`Remove ${P[id].n} from your inventory, including its individual records?`))return;S.records=S.records.filter(r=>r.sid!==id);delete S.qty[id];delete S.shiny[id];delete S.added[id];idx();refresh();$('dlg').close()}
+function quickAdd(){const v=$('qa').value.trim().toLowerCase(),n=Math.max(1,Math.min(999,+$('qn').value||1));
+ const p=/^\d+$/.test(v)?P[+v]:DEX.find(x=>x.n.toLowerCase()===v);if(!p){toast('Species not found');return}
+ setT(p.id,tot(p.id)+n);$('qa').value='';toast(`Added ${n} × ${p.n}`)}
+/* ---------- filtering ---------- */
+function setSort(k,reset){if(!reset&&UI.sort===k)UI.dir*=-1;else{UI.sort=k;UI.dir=(k==='qty'||k==='recent')?-1:1}$('sort').value=k;renderRes()}
+function list(){const{q,gen,type,own,shy}=UI;let a=DEX.filter(p=>{const t=tot(p.id);
+ if(q&&!(/^\d+$/.test(q)?p.id===+q:p.n.toLowerCase().includes(q)))return 0;
+ if(gen&&p.g!=gen)return 0;if(type&&!p.t.includes(type))return 0;
+ if(own==='1'&&!t)return 0;if(own==='0'&&t)return 0;if(shy==='1'&&!sh(p.id))return 0;if(shy==='0'&&sh(p.id))return 0;
+ if(UI.view==='inv'&&!t)return 0;
+ if(UI.scope==='owned'&&!t)return 0;if(UI.scope==='missing'&&t)return 0;if(UI.scope==='dupes'&&t<2)return 0;if(UI.scope==='top'&&!t)return 0;return 1});
+ const k={num:p=>p.id,name:p=>p.n.toLowerCase(),qty:p=>tot(p.id),recent:p=>S.added[p.id]||0}[UI.sort];
+ let dir=UI.dir;if(UI.scope==='top'){a.sort((x,y)=>tot(y.id)-tot(x.id)||x.id-y.id);return a.slice(0,25)}
+ return a.sort((x,y)=>{const A=k(x),B=k(y);return(A<B?-1:A>B?1:x.id-y.id)*dir})}
+function resetF(){Object.assign(UI,{q:'',gen:'',type:'',own:'',shy:'',sort:'num',dir:1,scope:'all',lim:120});['q','gen','type','own','shy'].forEach(i=>$(i).value='');$('sort').value='num';renderAll()}
+/* ---------- rendering ---------- */
+const tys=p=>p.t.map(t=>`<i class="ty" style="background:${TC[t]||'#999'}">${t}</i>`).join('');
+const stage=p=>['—','Basic','Stage 1','Stage 2'][p.s]||'Stage '+(p.s-1);
+const stepper=id=>`<span class="step" onclick="event.stopPropagation()"><button onclick="adj(${id},-1)" aria-label="Decrease">−</button><input type="number" inputmode="numeric" min="0" max="999" value="${tot(id)}" onchange="setT(${id},this.value)" aria-label="Quantity"><button onclick="adj(${id},1)" aria-label="Increase">+</button></span>`;
+function card(p){const t=tot(p.id),s=sh(p.id),v=UI.view;
+ return `<div class="pk ${t?'own':'un'}" onclick="openSp(${p.id})"><span class="no">#${pad(p.id)}</span>${s?`<span class="star">✦ ${s}</span>`:''}${img(p.id)}<b>${esc(p.n)}</b>`+
+ (v==='inv'?`<span class="qty">×${t}</span><div>${tys(p)}</div><small style="color:var(--mut)">Gen ${ROM[p.g-1]} · ${stage(p)}</small><br>${stepper(p.id)}`:
+ v==='dex'?`<div>${tys(p)}</div><small style="color:var(--mut)">${t?'✓ Owned ×'+t:'Not owned'}</small>`:(t?`<span class="qty">×${t}</span>`:'<small style="color:var(--mut)">Not owned</small>'))+`</div>`}
+function table(a){const h=(k,l)=>`<th onclick="setSort('${k}')">${l}${UI.sort===k?(UI.dir>0?' ▲':' ▼'):''}</th>`;
+ return `<div class="tw"><table><tr>${h('num','#')}<th></th>${h('name','Name')}<th>Type</th><th>Gen</th><th>Stage</th>${h('qty','Qty')}<th>Shiny</th>${h('recent','Added')}</tr>`+a.map(p=>`<tr onclick="openSp(${p.id})" style="cursor:pointer;${tot(p.id)?'':'opacity:.55'}"><td>${pad(p.id)}</td><td>${img(p.id)}</td><td>${esc(p.n)}</td><td>${tys(p)}</td><td>${ROM[p.g-1]}</td><td>${stage(p)}</td><td>${stepper(p.id)}</td><td>${sh(p.id)||''}</td><td>${S.added[p.id]?new Date(S.added[p.id]).toLocaleDateString():''}</td></tr>`).join('')+'</table></div>'}
+function renderRes(){const el=$('res');if(!DEX.length)return;const a=list();$('cnt').textContent=`${a.length} of ${DEX.length} species`+(UI.view==='dex'?` · ${DEX.filter(p=>tot(p.id)).length} owned`:'');
+ if(!a.length){el.innerHTML=`<div class="empty">${S.records.length||Object.keys(S.qty).length?'No Pokémon match these filters.':'Your inventory is empty. Switch to the Pokédex view and tap a Pokémon to add it, or use Quick add on Home.'}</div>`;return}
+ const sl=a.slice(0,UI.lim);el.innerHTML=(UI.view==='list'?table(sl):`<div class="grid ${UI.view}">${sl.map(card).join('')}</div>`)+(a.length>UI.lim?`<p class="empty"><button class="g" onclick="UI.lim+=120;renderRes()">Show more (${a.length-UI.lim} left)</button></p>`:'')}
+function renderHome(){if(!DEX.length)return;const own=DEX.filter(p=>tot(p.id));const T=DEX.reduce((s,p)=>s+tot(p.id),0),SH=DEX.reduce((s,p)=>s+sh(p.id),0),pc=own.length/DEX.length*100;
+ const st=[[T,'Total Pokémon owned'],[own.length,'Unique species'],[SH,'Shiny Pokémon'],[DEX.length-own.length,'Species missing'],[pc.toFixed(1)+'%','Completion']];
+ $('stats').innerHTML=st.map(x=>`<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');$('pbar').style.width=pc+'%';$('ptxt').textContent=`${own.length} of ${DEX.length} species collected`;
+ const rc=own.filter(p=>S.added[p.id]).sort((a,b)=>S.added[b.id]-S.added[a.id]).slice(0,8);
+ $('recent').innerHTML=rc.length?rc.map(p=>`<div class="row" onclick="openSp(${p.id})" style="cursor:pointer">${img(p.id)}<div class="g"><b>${esc(p.n)}</b><small>#${pad(p.id)} · ${new Date(S.added[p.id]).toLocaleDateString()}</small></div><span class="qty">×${tot(p.id)}</span></div>`).join(''):'<div class="empty">Nothing yet. Add your first Pokémon above.</div>'}
+function recRow(r){const p=P[r.sid]||{n:'#'+r.sid};return `<div class="row">${img(r.sid)}<div class="g"><b>${esc(r.nick||p.n)}${r.shiny?' ✦':''}</b><small>${esc(p.n)}${r.level?' · Lv '+esc(r.level):''}${r.gender?' · '+esc(r.gender):''}${r.nature?' · '+esc(r.nature):''}</small><small>${[r.ability,r.game,r.date].filter(Boolean).map(esc).join(' · ')}</small>${r.notes?`<small>${esc(r.notes)}</small>`:''}</div><button class="g sm" onclick="editRec('${r.id}')">Edit</button><button class="d sm" onclick="delRec('${r.id}')" aria-label="Delete">✕</button></div>`}
+function renderRecs(){const q=($('rq').value||'').toLowerCase();const a=S.records.filter(r=>!q||[r.nick,(P[r.sid]||{}).n,r.notes,r.game].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.created-a.created);
+ $('recs').innerHTML=a.length?a.map(recRow).join(''):'<div class="empty">No individual records yet. Register a specimen to track its nickname, level, nature and more.</div>'}
+function renderAll(){renderHome();renderRes();renderRecs();$('views').innerHTML=[['grid','Grid'],['list','List'],['dex','Pokédex'],['inv','Inventory']].map(v=>`<button class="${UI.view===v[0]?'on':'g'}" onclick="UI.view='${v[0]}';UI.lim=120;renderAll()">${v[1]}</button>`).join('');
+ $('scopes').innerHTML=[['all','All'],['owned','Owned'],['missing','Missing'],['dupes','Duplicates'],['top','Top quantities']].map(v=>`<button class="${UI.scope===v[0]?'on':'g'}" onclick="UI.scope='${v[0]}';UI.lim=120;renderAll()">${v[1]}</button>`).join('')}
+function refresh(){save();idx();renderAll();if($('dlg').open&&cur)drawSp()}
+/* ---------- species dialog ---------- */
+function openSp(id){cur=id;drawSp();$('dlg').showModal()}
+function drawSp(){const p=P[cur],id=cur,kids=DEX.filter(x=>x.f===id),par=P[p.f],rs=S.records.filter(r=>r.sid===id);
+ $('dlg').innerHTML=`<div class="hero">${img(id)}<h2 style="margin:0">${esc(p.n)} <small style="color:var(--mut)">#${pad(id)}</small></h2><div>${tys(p)}</div><small style="color:var(--mut)">Generation ${ROM[p.g-1]} · ${stage(p)}<br>${par?'Evolves from '+esc(par.n):''}${par&&kids.length?' · ':''}${kids.length?'Evolves into '+kids.map(k=>esc(k.n)).join(', '):''}${!par&&!kids.length?'Does not evolve':''}</small></div>
+ <div class="panel" style="margin:12px 0;background:#f8f9fb"><b>Owned</b> ${stepper(id)}<br><small style="color:var(--mut)">Includes ${R[id]||0} individual record(s) and ${S.qty[id]||0} quantity-only.</small><br><br><b>Shiny: ${sh(id)}</b> <span class="step"><button onclick="setS(${id},-1)">−</button><button onclick="setS(${id},1)">+</button></span><br><small style="color:var(--mut)">Shiny buttons apply to quantity-only copies. Records have their own shiny setting.</small></div>
+ <h2>Individual records (${rs.length})</h2>${rs.length?rs.map(recRow).join(''):'<p class="empty" style="padding:8px">No individual records.</p>'}
+ <div class="flex" style="margin-top:10px"><button onclick="editRec(null,${id})">+ Add record</button><button class="d" onclick="removeSp(${id})">Remove all</button><button class="g" onclick="$('dlg').close()">Close</button></div>`}
+/* ---------- record form ---------- */
+function editRec(rid,sid){const r=rid?S.records.find(x=>x.id===rid):null;sid=r?r.sid:(sid||cur||1);const v=r||{};
+ $('fdlg').innerHTML=`<form onsubmit="saveRec(event,'${rid||''}')"><h2>${r?'Edit':'New'} record</h2><div class="f">
+ <div class="w"><label>Species<select id="f_s" onchange="convUp()">${DEX.map(p=>`<option value="${p.id}" ${p.id===sid?'selected':''}>#${p.id} ${esc(p.n)}</option>`).join('')}</select></label></div>
+ <label>Nickname<input id="f_n" maxlength="30" value="${esc(v.nick)}"></label><label>Level<input id="f_l" type="number" min="1" max="100" value="${esc(v.level)}"></label>
+ <label>Gender<select id="f_g">${['','Male','Female','Genderless'].map(g=>`<option ${v.gender===g?'selected':''}>${g}</option>`).join('')}</select></label>
+ <label>Nature<select id="f_na">${['',...NAT].map(g=>`<option ${v.nature===g?'selected':''}>${g}</option>`).join('')}</select></label>
+ <label>Ability<input id="f_a" maxlength="30" value="${esc(v.ability)}"></label><label>Date acquired<input id="f_d" type="date" value="${esc(v.date)}"></label>
+ <label class="w">Original game or source<input id="f_gm" maxlength="40" value="${esc(v.game)}" placeholder="e.g. Pokémon Scarlet, trade, event"></label>
+ <label class="w">Notes<textarea id="f_no" rows="3" maxlength="500">${esc(v.notes)}</textarea></label>
+ <label class="w" style="display:flex;gap:8px;align-items:center"><input id="f_sh" type="checkbox" style="width:22px;min-height:22px" ${v.shiny?'checked':''}> Shiny</label>
+ ${r?'':'<label class="w" id="convw" style="display:flex;gap:8px;align-items:center"><input id="f_c" type="checkbox" style="width:22px;min-height:22px"> <span>Count as one of my quantity-only copies (no change to total)</span></label>'}
+ </div><div class="flex" style="margin-top:12px"><button type="submit">Save record</button><button type="button" class="g" onclick="$('fdlg').close()">Cancel</button></div></form>`;
+ if(!r)convUp();$('fdlg').showModal()}
+function convUp(){const c=$('f_c');if(!c)return;const q=S.qty[+$('f_s').value]||0;c.checked=q>0;$('convw').style.display=q>0?'flex':'none'}
+function saveRec(e,rid){e.preventDefault();const sid=+$('f_s').value,lv=$('f_l').value;if(lv&&!(lv>=1&&lv<=100&&Number.isInteger(+lv))){toast('Level must be a whole number from 1 to 100');return}
+ const o={sid,nick:$('f_n').value.trim(),level:lv,gender:$('f_g').value,nature:$('f_na').value,ability:$('f_a').value.trim(),shiny:$('f_sh').checked,game:$('f_gm').value.trim(),date:$('f_d').value,notes:$('f_no').value.trim()};
+ if(rid){Object.assign(S.records.find(x=>x.id===rid),o)}else{
+  if(tot(sid)>=999){toast('Maximum 999 per species');return}
+  if($('f_c')&&$('f_c').checked&&(S.qty[sid]||0)>0){S.qty[sid]--;if(!S.qty[sid])delete S.qty[sid];if((S.shiny[sid]||0)>(S.qty[sid]||0))o.shiny=o.shiny,S.shiny[sid]?(S.qty[sid]?S.shiny[sid]=S.qty[sid]:delete S.shiny[sid]):0}
+  o.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);o.created=Date.now();S.records.push(o);S.added[sid]=Date.now()}
+ $('fdlg').close();refresh();toast('Record saved')}
+function delRec(id){if(!confirm('Delete this individual record? The species total goes down by one.'))return;S.records=S.records.filter(r=>r.id!==id);const sids=new Set(S.records.map(r=>r.sid));refresh();toast('Record deleted')}
+/* ---------- backup ---------- */
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const day=()=>new Date().toISOString().slice(0,10);
+function exportJSON(){dl(`pokemon-inventory-${day()}.json`,JSON.stringify({app:'pokemon-inventory',version:1,exported:new Date().toISOString(),...S},null,1),'application/json');toast('Backup exported')}
+function exportCSV(){const c=v=>`"${String(v??'').replace(/"/g,'""')}"`;const L=[['Dex #','Name','Types','Generation','Stage','Total owned','Quantity-only','Individual records','Shiny'].map(c).join(',')];
+ DEX.filter(p=>tot(p.id)).forEach(p=>L.push([p.id,p.n,p.t.join('/'),ROM[p.g-1],stage(p),tot(p.id),S.qty[p.id]||0,R[p.id]||0,sh(p.id)].map(c).join(',')));
+ L.push('',['Record: Dex #','Species','Nickname','Level','Gender','Nature','Ability','Shiny','Game/source','Date acquired','Notes'].map(c).join(','));
+ S.records.forEach(r=>L.push([r.sid,(P[r.sid]||{}).n,r.nick,r.level,r.gender,r.nature,r.ability,r.shiny?'Yes':'No',r.game,r.date,r.notes].map(c).join(',')));
+ dl(`pokemon-inventory-${day()}.csv`,L.join('\r\n'),'text/csv');toast('CSV downloaded')}
+function validate(d){if(!d||typeof d!=='object'||Array.isArray(d)||!(d.qty||d.records||d.shiny))throw'This is not a Pokémon inventory export.';
+ const okId=k=>Number.isInteger(+k)&&+k>=1&&+k<=3000,o={qty:{},shiny:{},records:[],added:{}},str=(v,n)=>String(v??'').slice(0,n);
+ for(const f of['qty','shiny'])for(const[k,v]of Object.entries(d[f]||{})){if(!okId(k)||!Number.isInteger(v)||v<0||v>999)throw`Invalid ${f} entry for #${k}.`;if(v)o[f][k]=v}
+ for(const[k,v]of Object.entries(d.added||{}))if(okId(k)&&Number.isFinite(v))o.added[k]=v;
+ if(d.records!==undefined&&!Array.isArray(d.records))throw'Records must be a list.';const seen=new Set();
+ (d.records||[]).forEach((r,i)=>{if(!r||!okId(r.sid))throw`Record ${i+1} has an invalid species.`;const lv=r.level===''||r.level==null?'':+r.level;if(lv!==''&&!(Number.isInteger(lv)&&lv>=1&&lv<=100))throw`Record ${i+1} has an invalid level.`;
+  const id=str(r.id,30)||Date.now().toString(36)+i;if(seen.has(id))return;seen.add(id);
+  o.records.push({id,sid:+r.sid,nick:str(r.nick,30),level:lv,gender:str(r.gender,12),nature:str(r.nature,12),ability:str(r.ability,30),shiny:!!r.shiny,game:str(r.game,40),date:str(r.date,10),notes:str(r.notes,500),created:Number.isFinite(r.created)?r.created:Date.now()})});
+ for(const k in o.shiny)if(o.shiny[k]>(o.qty[k]||0))o.shiny[k]=o.qty[k]||0,o.qty[k]||delete o.shiny[k];return o}
+function importJSON(inp){const f=inp.files[0];inp.value='';if(!f)return;const fr=new FileReader();fr.onerror=()=>toast('Could not read that file');
+ fr.onload=()=>{let o;try{o=validate(JSON.parse(fr.result))}catch(e){toast(typeof e==='string'?e:'That file is not valid JSON.');return}
+  const rep=confirm(`File has ${o.records.length} record(s) and ${Object.keys(o.qty).length} quantity entries.\n\nOK = replace current collection\nCancel = merge into current collection (duplicates skipped)`);
+  if(rep)S=o;else{for(const k in o.qty)S.qty[k]=Math.max(S.qty[k]||0,o.qty[k]);for(const k in o.shiny)S.shiny[k]=Math.max(S.shiny[k]||0,o.shiny[k]);for(const k in o.added)S.added[k]=Math.max(S.added[k]||0,o.added[k]);
+   const ids=new Set(S.records.map(r=>r.id));o.records.forEach(r=>{if(!ids.has(r.id))S.records.push(r)})}
+  for(const k in S.shiny)if(S.shiny[k]>(S.qty[k]||0))S.qty[k]?S.shiny[k]=S.qty[k]:delete S.shiny[k];
+  refresh();toast('Import complete')};fr.readAsText(f)}
+function clearAll(){if(!confirm('Clear your entire collection? This cannot be undone. Export a backup first if unsure.'))return;if(!confirm('Really delete everything?'))return;S={qty:{},shiny:{},records:[],added:{}};refresh();toast('Collection cleared')}
+/* ---------- nav & init ---------- */
+const TABS=[['home','⌂','Home'],['coll','▦','Collection'],['rec','✎','Records'],['data','⇅','Backup']];
+function go(t){TABS.forEach(x=>{$('t-'+x[0]).classList.toggle('on',x[0]===t)});$('nav').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',TABS[i][0]===t));scrollTo(0,0)}
+$('nav').innerHTML=TABS.map(x=>`<button onclick="go('${x[0]}')"><span>${x[1]}</span>${x[2]}</button>`).join('');go('home');
+load();idx();renderAll();loadDex(false);
+</script></body></html>
